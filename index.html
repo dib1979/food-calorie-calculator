@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Food Calorie Calculator</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Theme colors for mobile browsers -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="msapplication-TileColor" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CalorieCalc">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" sizes="72x72" href="assets/icon-72.png">
+    <link rel="apple-touch-icon" sizes="96x96" href="assets/icon-96.png">
+    <link rel="apple-touch-icon" sizes="128x128" href="assets/icon-128.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="assets/icon-144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="assets/icon-152.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
+    <link rel="apple-touch-icon" sizes="384x384" href="assets/icon-384.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="assets/icon-512.png">
+    
+    <!-- Standard favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/icon-16.png">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- SEO and Social Media -->
+    <meta name="description" content="Track your daily nutrition intake, monitor calories and nutrients, and receive personalized health suggestions with our comprehensive Food Calorie Calculator.">
+    <meta name="keywords" content="calorie calculator, nutrition tracker, food diary, health app, diet tracker, mobile app">
+    <meta name="author" content="Food Calorie Calculator">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="">
+    <meta property="og:title" content="Food Calorie Calculator - Track Your Nutrition">
+    <meta property="og:description" content="Comprehensive nutrition tracking app with calorie counting, nutrient analysis, and personalized health suggestions.">
+    <meta property="og:image" content="assets/og-image.png">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="">
+    <meta property="twitter:title" content="Food Calorie Calculator - Track Your Nutrition">
+    <meta property="twitter:description" content="Comprehensive nutrition tracking app with calorie counting, nutrient analysis, and personalized health suggestions.">
+    <meta property="twitter:image" content="assets/og-image.png">
+</head>
+<body>
+    <!-- PWA Install Banner -->
+    <div id="pwa-install-banner" class="pwa-banner" style="display: none;">
+        <div class="pwa-banner-content">
+            <i class="fas fa-mobile-alt"></i>
+            <div class="pwa-banner-text">
+                <strong>Install App</strong>
+                <span>Add to your home screen for easy access!</span>
+            </div>
+            <button id="pwa-install-btn" class="pwa-install-button">Install</button>
+            <button id="pwa-dismiss-btn" class="pwa-dismiss-button">×</button>
+        </div>
+    </div>
+
+    <!-- Offline Status Banner -->
+    <div id="offline-banner" class="offline-banner" style="display: none;">
+        <i class="fas fa-wifi"></i>
+        <span>You're offline. Your data will sync when you're back online.</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils"></i> Food Calorie Calculator</h1>
+            <p>Track your daily nutrition and stay healthy!</p>
+        </header>
+
+        <!-- Calorie Goals Setup -->
+        <div class="goals-section" id="goalsSection">
+            <h2><i class="fas fa-target"></i> Set Your Daily Calorie Goals</h2>
+            <div class="goals-grid">
+                <div class="goal-input">
+                    <label for="breakfastGoal">Breakfast Goal (cal)</label>
+                    <input type="number" id="breakfastGoal" placeholder="400" min="0">
+                </div>
+                <div class="goal-input">
+                    <label for="snackMorningGoal">Morning Snack Goal (cal)</label>
+                    <input type="number" id="snackMorningGoal" placeholder="150" min="0">
+                </div>
+                <div class="goal-input">
+                    <label for="lunchGoal">Lunch Goal (cal)</label>
+                    <input type="number" id="lunchGoal" placeholder="600" min="0">
+                </div>
+                <div class="goal-input">
+                    <label for="snackEveningGoal">Evening Snack Goal (cal)</label>
+                    <input type="number" id="snackEveningGoal" placeholder="200" min="0">
+                </div>
+                <div class="goal-input">
+                    <label for="dinnerGoal">Dinner Goal (cal)</label>
+                    <input type="number" id="dinnerGoal" placeholder="500" min="0">
+                </div>
+                <div class="goal-input">
+                    <label for="totalGoal">Total Daily Goal (cal)</label>
+                    <input type="number" id="totalGoal" placeholder="1850" min="0">
+                </div>
+            </div>
+            <button class="btn-primary" onclick="saveGoals()">
+                <i class="fas fa-save"></i> Save Goals
+            </button>
+        </div>
+
+        <!-- Food Entry Form -->
+        <div class="food-entry-section">
+            <h2><i class="fas fa-plus-circle"></i> Add Food Entry</h2>
+            <form id="foodForm" class="food-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="foodName">Food Name *</label>
+                        <input type="text" id="foodName" required placeholder="e.g., Apple, Rice, Chicken">
+                        <div class="food-suggestions" id="foodSuggestions"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="mealTime">Meal Time *</label>
+                        <select id="mealTime" required>
+                            <option value="">Select meal time</option>
+                            <option value="Breakfast">Breakfast</option>
+                            <option value="Snack_Morning">Morning Snack</option>
+                            <option value="Lunch">Lunch</option>
+                            <option value="Snack_Evening">Evening Snack</option>
+                            <option value="Dinner">Dinner</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="foodQuantity">Quantity Type *</label>
+                        <select id="foodQuantity" required>
+                            <option value="">Select quantity type</option>
+                            <option value="Cup">Cup</option>
+                            <option value="Bowl">Bowl</option>
+                            <option value="Number">Number/Piece</option>
+                            <option value="Small">Small</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Large">Large</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="foodAmount">Amount *</label>
+                        <input type="number" id="foodAmount" required placeholder="1" min="0.1" step="0.1">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-plus"></i> Add Food
+                </button>
+            </form>
+        </div>
+
+        <!-- Progress Overview -->
+        <div class="progress-section" id="progressSection">
+            <h2><i class="fas fa-chart-pie"></i> Today's Progress</h2>
+            <div class="progress-overview">
+                <div class="total-progress">
+                    <div class="progress-circle" id="totalProgress">
+                        <span id="totalCalories">0</span>
+                        <small>/ <span id="totalGoalDisplay">0</span> cal</small>
+                    </div>
+                </div>
+                <div class="meal-progress">
+                    <div class="meal-bar" data-meal="Breakfast">
+                        <label>Breakfast</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="breakfastProgress"></div>
+                        </div>
+                        <span class="progress-text" id="breakfastText">0/0 cal</span>
+                    </div>
+                    <div class="meal-bar" data-meal="Snack_Morning">
+                        <label>Morning Snack</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="snackMorningProgress"></div>
+                        </div>
+                        <span class="progress-text" id="snackMorningText">0/0 cal</span>
+                    </div>
+                    <div class="meal-bar" data-meal="Lunch">
+                        <label>Lunch</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="lunchProgress"></div>
+                        </div>
+                        <span class="progress-text" id="lunchText">0/0 cal</span>
+                    </div>
+                    <div class="meal-bar" data-meal="Snack_Evening">
+                        <label>Evening Snack</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="snackEveningProgress"></div>
+                        </div>
+                        <span class="progress-text" id="snackEveningText">0/0 cal</span>
+                    </div>
+                    <div class="meal-bar" data-meal="Dinner">
+                        <label>Dinner</label>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="dinnerProgress"></div>
+                        </div>
+                        <span class="progress-text" id="dinnerText">0/0 cal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Food Log -->
+        <div class="food-log-section">
+            <h2><i class="fas fa-list"></i> Today's Food Log</h2>
+            <div id="foodLog" class="food-log">
+                <p class="empty-state">No food entries yet. Add your first meal above!</p>
+            </div>
+        </div>
+
+        <!-- Nutrient Breakdown -->
+        <div class="nutrients-section" id="nutrientsSection" style="display: none;">
+            <h2><i class="fas fa-dna"></i> Nutrient Breakdown</h2>
+            <div class="nutrients-grid" id="nutrientsGrid">
+                <!-- Nutrient data will be populated here -->
+            </div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="suggestions-section" id="suggestionsSection" style="display: none;">
+            <h2><i class="fas fa-lightbulb"></i> Personalized Suggestions</h2>
+            <div id="suggestionsList" class="suggestions-list">
+                <!-- Suggestions will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Fetching nutrition data...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    
+    <!-- PWA Registration Script -->
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        const installBanner = document.getElementById('pwa-install-banner');
+        const installBtn = document.getElementById('pwa-install-btn');
+        const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install banner if not dismissed
+            if (!localStorage.getItem('pwa-dismissed')) {
+                installBanner.style.display = 'block';
+            }
+        });
+
+        installBtn.addEventListener('click', () => {
+            installBanner.style.display = 'none';
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('User accepted the install prompt');
+                } else {
+                    console.log('User dismissed the install prompt');
+                }
+                deferredPrompt = null;
+            });
+        });
+
+        dismissBtn.addEventListener('click', () => {
+            installBanner.style.display = 'none';
+            localStorage.setItem('pwa-dismissed', 'true');
+        });
+
+        // Online/Offline Status
+        const offlineBanner = document.getElementById('offline-banner');
+        
+        window.addEventListener('online', () => {
+            offlineBanner.style.display = 'none';
+            console.log('Back online');
+        });
+
+        window.addEventListener('offline', () => {
+            offlineBanner.style.display = 'block';
+            console.log('Gone offline');
+        });
+
+        // Handle service worker messages
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'SYNC_DATA') {
+                    console.log('Sync message received:', event.data.message);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
